@@ -8,6 +8,6 @@
 ANDROID_HOME=/путь/к/sdk ./build.sh
 ```
 
-Готовый файл: `kombat.apk`. Подпись — отладочным ключом `debug.keystore` (пароль `android`). Он годится для установки вручную, но не для Google Play.
+Готовый файл: `kombat.apk`. Подпись — отладочным ключом `debug.keystore` (пароль `android`). Он годится для установки вручную, но не для Google Play. Новую версию можно ставить поверх старой, пока ключ тот же.
 
-При изменении игры скопируйте `../index.html` в `assets/index.html`, заменив ссылку на Google Fonts на `<link rel="stylesheet" href="fonts.css">`.
+При изменении игры скопируйте `../index.html` в `assets/index.html`, заменив ссылку на Google Fonts на `<link rel="stylesheet" href="fonts.css">`, и увеличьте `versionCode` в `AndroidManifest.xml`.
