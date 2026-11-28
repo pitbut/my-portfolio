@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Частотное пианино</title>
+<meta name="description" content="Android-пианино, у которого частоту каждой клавиши можно задать формулой, вручную или по тону с микрофона. Нотная панель, 12 инструментов, сохранение в MP3.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="Иконка приложения">
+    <div>
+      <h1>Частотное пианино</h1>
+      <p class="lead">Пианино для Android, у которого вы сами решаете, как звучит каждая клавиша.</p>
+    </div>
+  </header>
+
+  <div class="shots">
+    <img src="1_keyboard.jpg" alt="Клавиатура с частотами и нотная панель" loading="lazy">
+  </div>
+
+  <div class="grid">
+    <div class="card"><b>Формула частот.</b> <code>f0 * 2^(n/12)</code> — обычное пианино, <code>f0 * 2^(n/19)</code> — 19 нот в октаве, <code>f0 * (n + 1)</code> — натуральный ряд. Готовые строи и ручная настройка любой клавиши.</div>
+    <div class="card"><b>Настройка по голосу.</b> Спойте ноту — приложение определит частоту и пересчитает всю клавиатуру с учётом формулы. Свой звук можно сделать тембром.</div>
+    <div class="card"><b>Нотная панель.</b> Сыгранные ноты с частотами: редактируйте высоту, длительность и скорость, проигрывайте мелодию.</div>
+    <div class="card"><b>12 инструментов.</b> Пианино, гитара, саксофон, флейта, скрипка, колокольчик, барабаны, орган и др. — все в вашем строе.</div>
+    <div class="card"><b>MP3 и проекты.</b> Сохранение мелодии в MP3/WAV прямо на телефоне, проекты для продолжения работы.</div>
+    <div class="card"><b>Без интернета.</b> Без рекламы, регистрации и сбора данных.</div>
+  </div>
+
+  <h2>Скриншоты</h2>
+  <div class="shots">
+    <img src="2_function.jpg" alt="Окно функции частот" loading="lazy">
+    <img src="3_microphone.jpg" alt="Запись тона с микрофона" loading="lazy">
+    <img src="4_instruments.jpg" alt="Выбор инструмента" loading="lazy">
+    <img src="6_export.jpg" alt="Сохранение в MP3" loading="lazy">
+  </div>
+
+  <footer>
+    <a href="privacy.html">Политика конфиденциальности</a> ·
+    Связь с разработчиком: <a href="mailto:gtnz1071980@yandex.com">gtnz1071980@yandex.com</a> ·
+    <a href="/">Все проекты</a>
+  </footer>
+</main>
+</body>
+</html>
