@@ -1,0 +1,1 @@
+{"name":"stone-chess","private":true,"type":"module","scripts":{"check":"node test/tap.mjs && node test/all.mjs rus,greece && node test/all.mjs india,europe && node test/all.mjs games","test":"node --test test/engine.test.mjs","build":"node build.mjs"},"devDependencies":{"@fontsource/forum":"^6.0.0","esbuild":"^0.28.2","three":"^0.180.0"}}

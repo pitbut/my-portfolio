@@ -1,0 +1,9 @@
+// Каждая своя фигура выбирается касанием по её основанию и по середине; затем живая партия с компьютером, перезагрузка, отмена
+import { open } from './play.mjs'; const { b, p, errs } = await open(390, 844), out = process.argv[2];
+await p.evaluate('__g.stage.dpr=.5;__g.stage.resize()'); if (out) await p.screenshot({ path: out + 'a.png' }); await p.click('#go'); await p.waitForFunction('__g.stage.view.lift<.001');
+const xy = (s, h = 0) => p.evaluate(([s, h]) => { const v = __g.at(s).setY(h).project(__g.stage.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, [s, h]);
+const bad = await p.evaluate(() => { const g = __g, bad = []; for (const r of [0, 1]) for (let f = 0; f < 8; f++) for (const h of [0, .3]) { const s = r * 16 + f, v = g.at(s).setY(h).project(g.stage.cam); g.tap((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight); const im = g.stage.hl.sel, m = im.instanceMatrix.array, got = im.count ? g.sq(Math.round(m[12] + 3.5) + Math.round(3.5 - m[14]) * 16) : '-'; if (got !== g.sq(s)) bad.push(g.sq(s) + h + '→' + got); if (im.count) g.tap((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight); } return bad; }); console.log('мимо:', bad);
+await p.evaluate('__g.start()'); await p.waitForTimeout(300); await p.mouse.click(...await xy(0x14)); await p.waitForTimeout(400); if (out) await p.screenshot({ path: out + 'b.png' }); await p.mouse.click(...await xy(0x34));
+await p.waitForFunction('__g.pos.st.length===2&&!__g.busy', null, { timeout: 40000 }); const fen = await p.evaluate('__g.pos.fen()'); console.log(fen);
+await p.click('#bView'); await p.waitForTimeout(2500); if (out) await p.screenshot({ path: out + 'c.png' });
+await p.reload(); await p.waitForFunction('window.__g'); await p.click('#cont'); console.log('продолжение', fen === await p.evaluate('__g.pos.fen()')); await p.click('#bUndo'); console.log('после отмены ходов', await p.evaluate('__g.pos.st.length'), 'ошибок', errs.length); await b.close();

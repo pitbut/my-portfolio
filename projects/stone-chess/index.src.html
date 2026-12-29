@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Каменные армии: живые шахматы</title>
+<meta name="claude:search" content="Трёхмерные анимированные шахматы на русском языке. Игрок выбирает каменную армию (Русь, Греция, Индия или Европа), играет против компьютера или вдвоём, а при каждом взятии фигуры сходятся в бою. Тёмный зал с факелами, статуи-воины, живые шахматы, battle chess.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<style>
+@font-face{font-family:Forum;src:url(data:font/woff2;base64,@CYR@) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Forum;src:url(data:font/woff2;base64,@LAT@) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2026}
+:root{color-scheme:dark;--ink:#f3e7cf;--dim:#c0b196;--bg:#17130f;--line:#4d4031;--fire:#ff9a3d;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d0f16;color:var(--ink);font:16px/1.4 system-ui,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,#title{font-family:Forum,Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:#241d17;border-radius:4px;padding:8px 12px;cursor:pointer}
+button:active{background:#3a2d20}button:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+button[aria-pressed=true]{background:#5a3a1c;border-color:var(--fire);color:#fff3dc}
+.main{background:var(--fire);border-color:var(--fire);color:#1d1005;font:400 23px/1 Forum,Georgia,serif;min-height:54px;width:100%}.main:active{background:#ffb56b}
+.sheet{position:fixed;left:50%;translate:-50% 0;bottom:0;width:min(100%,520px);max-height:min(64vh,620px);overflow-y:auto;background:linear-gradient(#17130fe8,#17130ffa);border-top:2px solid #8a6330;padding:18px 16px calc(16px + var(--sb));display:grid;gap:12px}
+.sheet h2{font-size:27px}.lab{color:var(--dim);font-size:14px;margin:0 0 5px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}.seg button{font-size:14px;padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:6px}.seg i{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid #0006}
+#mLevel{grid-template-columns:repeat(6,1fr)}#mLevel button{grid-column:span 2}#mLevel button:nth-child(n+4){grid-column:span 3}
+.go{display:grid;grid-template-columns:1fr auto;gap:8px;position:sticky;bottom:0}#name{position:fixed;top:0;padding:calc(22px + var(--st)) 10px 50px;background:linear-gradient(#0d0f16e6,#0d0f1600);left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 14px #000}#name h1{font-size:clamp(38px,11vw,62px);color:#ffe2ae}#name p{margin:4px 0 0;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{position:fixed;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px 14px;background:#17130fbf;min-height:44px;font-size:14px}.row i{width:12px;height:12px;border-radius:50%;flex:none}.row b{font:400 20px/1 Forum,Georgia,serif;flex:none}.row span{color:var(--fire);flex:none}.row em{margin-left:auto;font-style:normal;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;color:var(--dim)}.row svg{width:17px;height:17px;margin-left:-4px}
+i.s0{background:#e6d9bd}i.s1{background:#464b59;box-shadow:0 0 0 1px #d07a3c}.s0 svg{fill:#e6d9bd}.s1 svg{fill:#8b93a8}
+#rowT{top:0;padding-top:calc(8px + var(--st))}#rowB{bottom:calc(60px + var(--sb))}
+#bar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(8px + var(--sb));background:#17130fe6}#bar button{font-size:14px;padding:4px}
+.duel .row,.duel #bar{opacity:0;pointer-events:none}.row,#bar{transition:opacity .25s}
+#skip{position:fixed;right:14px;bottom:calc(18px + var(--sb));background:#17130fcc;z-index:3}
+body.duel::before,body.duel::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#000;z-index:1;pointer-events:none}body.duel::before{top:0}body.duel::after{bottom:0}#skip{bottom:calc(8vh + 8px)}
+#title{position:fixed;left:12px;right:12px;top:15vh;text-align:center;opacity:0;pointer-events:none;font-size:27px;color:#ffe9c6;text-shadow:0 2px 12px #000,0 0 30px #000;z-index:2}#title.big{font-size:64px}#title.rage{color:#ff6a3a}#title.on{animation:t 2.1s both}@keyframes t{0%{opacity:0;scale:1.25}14%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0}}
+#pList{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#pList button{display:grid;justify-items:center;font-size:14px;padding:10px 2px}#pList svg{width:44px;fill:#ffe2ae}
+#load{position:fixed;inset:0;display:grid;place-content:center;font:28px Forum,Georgia,serif;background:#0d0f16;z-index:9;text-align:center}
+@media(min-aspect-ratio:1/1){.sheet{left:auto;right:0;translate:none;width:min(46%,430px);max-height:100%;height:auto;bottom:0;border-top:0;border-left:2px solid #8a6330}#menu{top:0;align-content:center}#name{right:min(46%,430px)}.row{right:auto;width:min(38%,340px);flex-wrap:wrap}#rowB{bottom:0;padding-bottom:calc(8px + var(--sb))}#bar{left:auto;width:min(48%,420px)}}
+@media(prefers-reduced-motion:reduce){#title.on{animation-name:r}@keyframes r{0%,80%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Шахматная доска"></canvas>
+<div id="load">Каменные армии пробуждаются…</div>
+<div id="title" role="status"></div>
+<div id="hud" hidden><div id="rowT" class="row"></div><div id="rowB" class="row"></div>
+<div id="bar"><button id="bMenu">Меню</button><button id="bUndo">Отмена</button><button id="bView" aria-pressed="false">Сверху</button><button id="bOpts">Настройки</button></div></div>
+<button id="skip" hidden>Пропустить бой</button>
+<section id="menu"><div id="name"><h1>Каменные армии</h1><p>Шахматы, в которых фигуры сражаются</p></div>
+<div class="sheet"><button id="cont" hidden>Продолжить партию</button>
+<div><p class="lab" id="meL">Ваша армия</p><div class="seg" id="mMe"></div></div>
+<div><p class="lab" id="foeL">Армия соперника</p><div class="seg" id="mFoe"></div></div>
+<div class="seg" id="mMode"></div>
+<div id="aiOnly" style="display:grid;gap:12px"><div><p class="lab">Сила соперника</p><div class="seg" id="mLevel"></div></div><div><p class="lab">Чем играете</p><div class="seg" id="mColor"></div></div></div>
+<div class="go"><button class="main" id="go">В бой</button><button id="oOpen">Настройки</button></div></div></section>
+<section id="opts" class="sheet" hidden><h2>Настройки</h2><div><p class="lab">Бои при взятии</p><div class="seg" id="oBat"></div></div><div><p class="lab">Звук</p><div class="seg" id="oSnd"></div></div><div><p class="lab">Значки над фигурами</p><div class="seg" id="oIco"></div></div><div><p class="lab">Поворачивать доску при игре вдвоём</p><div class="seg" id="oTurn"></div></div><button class="main" id="oClose">Готово</button></section>
+<section id="promo" class="sheet" hidden><h2>Кем станет пешка?</h2><div id="pList"></div></section>
+<section id="end" class="sheet" hidden><h2 id="eh"></h2><p id="et" style="margin:0"></p><button class="main" id="again">Ещё партию</button><div class="two"><button id="uEnd">Вернуть ход</button><button id="home">В меню</button></div></section>
+<script src="app.js"></script>
+</body>
+</html>

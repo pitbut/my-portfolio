@@ -1,0 +1,1 @@
+-keepclassmembers class uz.robutpit.stonechess.** { @android.webkit.JavascriptInterface <methods>; }
