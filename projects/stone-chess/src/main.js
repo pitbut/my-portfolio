@@ -30,7 +30,7 @@ function clearFigs() { for (const f of dir.figs) { f.icon.material.dispose(); f.
 function sync() { clearFigs(); for (let s = 0; s < 120; s++) if (!(s & 0x88) && pos.b[s]) spawn(s, pos.b[s]); stage.dirty = true; }
 const showIcons = () => { for (const f of dir.figs) f.icon.visible = cfg.icons || top; };
 function abort() { epoch++; dir.cancel(); dir.skipping = false; dir.slow = 1; dir.rate = 1; fx.fireOff?.(); fx.reset(); stage.free(); stage.redTo = 0; busy = dueling = false; $('skip').hidden = true; $('title').className = ''; }
-function view() { stage.o.th = cfg.mode === 'duo' ? (cfg.turn && pos.t ? Math.PI : 0) : my ? Math.PI : 0; const a = stage.view.th, d = stage.o.th - a; stage.view.th = stage.o.th - Math.atan2(Math.sin(d), Math.cos(d)); Object.assign(stage.o, top ? { ph: 1.5, r: 12.6 } : { ph: 1.0, r: 12 }, { x: 0, z: 0, lift: 0 }); }
+function view() { stage.o.th = cfg.mode === 'duo' ? (cfg.turn && pos.t ? Math.PI : 0) : my ? Math.PI : 0; const a = stage.view.th, d = stage.o.th - a; stage.view.th = stage.o.th - Math.atan2(Math.sin(d), Math.cos(d)); Object.assign(stage.o, top ? { ph: 1.5, r: 12.6 } : { ph: .93, r: 12 }, { x: 0, y: .2, z: 0, lift: 0 }); }
 
 // ---------- Соперник ----------
 let worker, wid = 0, wait = {};
@@ -89,7 +89,10 @@ function undo() {
   if (!playing || !pos.st.length || (cfg.mode === 'ai' && pos.st.length < 2 && pos.t !== my)) return; const n = cfg.mode === 'ai' ? (pos.t === my ? 2 : 1) : 1; if (pos.st.length < n) return;
   abort(); const h = moves().slice(0, -n); pos = new Position(); taken = [[], []]; for (const m of h) { const c = mFlag(m) === 1 ? P : pos.b[mTo(m)] & 7; if (c) taken[pos.t].push(L[c]); pos.make(m); } over = null; lastCap = null; sync(); marks(); select(-1); view(); panel(null); store(); next();
 }
-function toMenu() { abort(); playing = false; over = null; select(-1); pos = new Position(); my = 0; sync(); marks(); view(); const nw = innerWidth < innerHeight; Object.assign(stage.o, nw ? { ph: .42, r: 9.2 / stage.fit, lift: .25, th: .35 } : { r: 13, x: 2.6, ph: .7 }); panel('menu'); menu(); }
+// Меню: обе выбранные армии стоят друг против друга, каждая тройкой
+const HEROES = [['K', .5, .3], ['N', 1.42, -.75], ['P', 1.3, .62], ['Q', .62, -1.05], ['R', 2.55, -.5], ['B', 2.3, .85]];
+function showcase() { clearFigs(); for (const side of [0, 1]) HEROES.forEach(([t, x, z], i) => { const f = spawn(side * 16 + i, L.indexOf(t) | side << 3), k = side ? 1 : -1; f.detail(true); f.g.position.set(k * x, 0, z); f.g.rotation.y = -k * .55; }); stage.dirty = true; }
+function toMenu() { abort(); playing = false; over = null; select(-1); pos = new Position(); my = 0; showcase(); marks(); view(); const nw = innerWidth < innerHeight; Object.assign(stage.o, nw ? { ph: .16, r: 8.5 / stage.fit, y: .86, lift: .28, th: 0 } : { r: 6.4, x: 1.5, y: .6, ph: .2 }); panel('menu'); menu(); }
 
 // ---------- Интерфейс ----------
 const panels = ['menu', 'end', 'promo', 'opts']; let shown = null;
@@ -106,7 +109,7 @@ function menu() {
 function opts() { seg('oBat', 'battles', [['full', 'Полные'], ['short', 'Быстрые'], ['off', 'Без боёв']]); const yn = [[true, 'Да'], [false, 'Нет']]; seg('oSnd', 'sound', yn); seg('oIco', 'icons', yn); seg('oTurn', 'turn', yn); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; unlock();
-  if (b.dataset.k) { const k = b.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : k === 'level' || k === 'color' ? +v : v; cfg[k] = v; save(); play('select'); if (shown === 'menu') { menu(); if (k === 'me' || k === 'foe') { sync(); play('thud'); fx.dust(new V3(0, .1, k === 'me' ? 3 : -3), 14, 2.5); } } else opts(); if (k === 'sound') setSound(v); if (k === 'icons') showIcons(); if (k === 'turn' && playing) view(); return; }
+  if (b.dataset.k) { const k = b.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : k === 'level' || k === 'color' ? +v : v; cfg[k] = v; save(); play('select'); if (shown === 'menu') { menu(); if (k === 'me' || k === 'foe') { showcase(); play('thud'); fx.dust(new V3(k === 'me' ? -1.2 : 1.2, .1, 0), 14, 1.6); } } else opts(); if (k === 'sound') setSound(v); if (k === 'icons') showIcons(); if (k === 'turn' && playing) view(); return; }
   if (b.dataset.p) return promoPick?.(+b.dataset.p);
   ({ go: () => start(), cont: () => start(saved), again: () => { native?.pause?.(); start(); }, home: () => { native?.pause?.(); toMenu(); }, bMenu: () => toMenu(), bUndo: undo, uEnd: undo, bView: () => { top = !top; b.setAttribute('aria-pressed', top); view(); showIcons(); }, bOpts: () => { opts(); panel(shown === 'opts' ? null : 'opts'); }, oOpen: () => { opts(); panel('opts'); }, oClose: () => panel(playing ? (over ? 'end' : null) : 'menu'), skip: () => { dir.skipping = true; } })[b.id]?.();
 });

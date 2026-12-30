@@ -23,7 +23,7 @@ android {
     buildFeatures { buildConfig = true }
 }
 // Игра (index.html + app.js) берётся из папки уровнем выше
-val copyWeb = tasks.register<Copy>("copyWeb") { from(rootProject.file("..")) { include("index.html", "app.js", "privacy.html") }; into(layout.projectDirectory.dir("src/main/assets/www")) }
+val copyWeb = tasks.register<Copy>("copyWeb") { from(rootProject.file("..")) { include("index.html", "app.js", "models.js", "privacy.html") }; into(layout.projectDirectory.dir("src/main/assets/www")) }
 tasks.named("preBuild") { dependsOn(copyWeb) }
 dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")

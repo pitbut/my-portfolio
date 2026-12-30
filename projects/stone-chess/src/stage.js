@@ -32,7 +32,7 @@ export class Stage {
     const s = this.s = new THREE.Scene(); s.background = new THREE.Color('#0d0f16'); s.fog = new THREE.FogExp2('#141826', .016);
     this.cam = new THREE.PerspectiveCamera(38, 1, .1, 80);
     this.t = 0; this.red = 0; this.redTo = 0; this.shake = 0; this.dirty = true; this.dpr = Math.min(devicePixelRatio || 1, 2);
-    this.o = { th: 0, ph: 1.0, r: 12, x: 0, z: 0, lift: 0 }; this.view = { ...this.o }; this.cine = null; this.mix = 0; this.look = new V3(); this.pos = new V3();
+    this.o = { th: 0, ph: 1.0, r: 12, x: 0, y: .2, z: 0, lift: 0 }; this.view = { ...this.o }; this.cine = null; this.mix = 0; this.look = new V3(); this.pos = new V3();
     this.lights(); this.hall(); this.board(); this.resize();
   }
   lights() {
@@ -97,7 +97,7 @@ export class Stage {
   update(dt) {
     this.t += dt; const t = this.t, o = this.o, v = this.view, e = 1 - Math.exp(-dt * 7);
     for (const k in v) v[k] += (o[k] - v[k]) * e;
-    const R = v.r * this.fit, hp = new V3(v.x + Math.sin(v.th) * Math.cos(v.ph) * R, Math.sin(v.ph) * R, v.z + Math.cos(v.th) * Math.cos(v.ph) * R), hl = new V3(v.x, .2, v.z);
+    const R = v.r * this.fit, hp = new V3(v.x + Math.sin(v.th) * Math.cos(v.ph) * R, Math.sin(v.ph) * R, v.z + Math.cos(v.th) * Math.cos(v.ph) * R), hl = new V3(v.x, v.y, v.z);
     if (this.cine) { const c = this.cine; if (!this.mix) { this.pos.copy(hp); this.look.copy(hl); } this.mix = 1; const q = 1 - Math.exp(-dt * c.k); this.pos.lerp(c.pos, q); this.look.lerp(c.look, q); }
     else if (this.mix > 0) { const q = 1 - Math.exp(-dt * 4.5); this.pos.lerp(hp, q); this.look.lerp(hl, q); if (this.pos.distanceTo(hp) < .03) this.mix = 0; }
     if (!this.mix) { this.pos.copy(hp); this.look.copy(hl); }

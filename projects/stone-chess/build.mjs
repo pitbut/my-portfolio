@@ -6,4 +6,4 @@ const o = { bundle: true, minify: true, target: 'es2020', write: false, legalCom
 const w = await build({ ...o, entryPoints: ['src/worker.js'] });
 const entry = process.argv[2] || 'src/main.js', out = process.argv[3] || 'app.js';
 await build({ ...o, entryPoints: [entry], format: 'iife', write: true, outfile: out, define: { WORKER_SRC: JSON.stringify(w.outputFiles[0].text) }, banner: { js: '/*! three.js (MIT) © three.js authors */' } });
-if (process.argv[4]) { const h = readFileSync('index.html', 'utf8'); writeFileSync(process.argv[4], h.replace(/<script src="app.js"[^>]*><\/script>/, () => '<script>' + readFileSync(out, 'utf8').replace(/<\/script/g, '<\\/script') + '</script>')); }
+if (process.argv[4]) { const h = readFileSync('index.html', 'utf8'); writeFileSync(process.argv[4], h.replace('<script src="models.js"></script>', () => '<script>' + readFileSync('models.js', 'utf8') + '</script>').replace(/<script src="app.js"[^>]*><\/script>/, () => '<script>' + readFileSync(out, 'utf8').replace(/<\/script/g, '<\\/script') + '</script>')); }
