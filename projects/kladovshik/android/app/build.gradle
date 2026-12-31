@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+def props = { name -> def p = new Properties(); def f = rootProject.file(name); if (f.exists()) f.withInputStream { p.load(it) }; p }
+def ads = props('ads.properties'), key = props('keystore.properties')
+
+android {
+    namespace 'com.robutpit.kladovshik'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.robutpit.kladovshik'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'AD_INTERSTITIAL', "\"${ads.interstitial}\""
+        buildConfigField 'String', 'AD_REWARDED', "\"${ads.rewarded}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (key.storeFile) {
+                storeFile rootProject.file(key.storeFile); storePassword key.storePassword
+                keyAlias key.keyAlias; keyPassword key.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig key.storeFile ? signingConfigs.release : null
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+}
+
+// Игра берётся из папки проекта, отдельной копии в приложении нет
+def web = tasks.register('copyWeb', Copy) {
+    from(rootProject.file('..')) { include '*.html', '*.css', '*.js', 'lib/**' }
+    into layout.buildDirectory.dir('web/www')
+}
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('web')
+tasks.named('preBuild') { dependsOn web }
+tasks.register('checkAds') {
+    doLast { if ("${ads.interstitial}${ads.rewarded}".contains('demo-')) logger.warn('ВНИМАНИЕ: в ads.properties тестовые блоки рекламы, дохода от этой сборки не будет.') }
+}
+tasks.named('preBuild') { dependsOn 'checkAds' }
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'com.yandex.android:mobileads:8.8.1'
+}

@@ -20,8 +20,8 @@
   /* ---------- сохранение ---------- */
   const KEY = 'kladovshik-v1';
   let save = { best: {}, stars: {}, last: 1, path: '', hinted: false, view: '3d', mute: false };
-  try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* без сохранения */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* хранилище закрыто */ } };
+  try { save = Object.assign(save, JSON.parse(App.load() || localStorage.getItem(KEY)) || {}); } catch (e) { /* без сохранения */ }
+  const store = () => { const s = JSON.stringify(save); App.save(s); try { localStorage.setItem(KEY, s); } catch (e) { /* хранилище закрыто */ } };
   const opened = () => Math.min(N, Math.max(0, ...Object.keys(save.best).map(Number)) + 3); // можно пропустить пару трудных
 
   /* ---------- звук ---------- */
@@ -64,7 +64,7 @@
     // Состояния вдоль готового решения: подсказка по ним мгновенная
     solPath = new Map(); let s = L.start; for (const ch of LEVELS[n - 1].sol) { solPath.set(s.join(), 'URDL'.indexOf(ch)); s = E.step(L, s, 'URDL'.indexOf(ch)); }
     if (keep) for (const ch of keep) { const q = E.step(L, S, 'URDL'.indexOf(ch)); if (!q || L.res) break; hist.push(S); S = q; path += ch; }
-    sync(); document.body.style.setProperty('--bg', w.bg);
+    sync(); document.body.style.setProperty('--bg', w.bg); App.color(w.bg);
     $('num').textContent = n; $('world').textContent = w.n; $('tip').textContent = w.tips[i] || '';
     for (const q in views) views[q].build(v); if (views['3d']) views['3d'].setYaw(0); view && view.resize(); hud();
   }
@@ -127,7 +127,8 @@
 
   /* ---------- подсказка ---------- */
   function hint() {
-    wake(); if (over || busy || solve) return; if (!$('intro').hidden) start();
+    wake(); if (over || busy || solve || v.hint) return; if (!$('intro').hidden) start();
+    if (App.on && save.hints < 1) { $('ad-n').textContent = PACK + ' подсказок'; return $('dlg-ad').showModal(); }
     const d = solPath.get(S.join()); if (d !== undefined) return showHint(d);
     toast('Ищу решение…', true); const s = E.solver(L, S, 350000), my = solve = { };
     const work = () => {
@@ -137,7 +138,18 @@
       else toast(s.capped ? 'Решение отсюда не нашлось быстро. Отмените несколько ходов.' : 'Отсюда комнату уже не пройти. Отмените несколько ходов.');
     }; setTimeout(work, 30);
   }
-  function showHint(d) { hinted = true; const x = X(S[0]) + DV[d][0], y = Y(S[0]) + DV[d][1]; v.hint = { x, y, d }; $('toast').classList.remove('show'); hud(); }
+  // В приложении подсказки считаются: запас пополняет реклама с вознаграждением. На сайте они без счёта
+  const FREE = 10, PACK = 5;
+  if (App.on && save.hints === undefined) save.hints = FREE;
+  function hintsHud() { $('hints').hidden = !App.on; $('hints').textContent = save.hints; }
+  function buyHints() {
+    $('dlg-ad').close(); toast('Загружаю рекламу…', true);
+    App.rewarded(r => { // 'ok' — досмотрел, 'closed' — закрыл раньше, 'none' — рекламы нет: игрок не виноват, даём одну
+      $('toast').classList.remove('show'); if (r === 'closed') return toast('Реклама не досмотрена, подсказки не добавлены.');
+      save.hints += r === 'ok' ? PACK : 1; store(); hintsHud(); toast(r === 'ok' ? 'Добавлено подсказок: ' + PACK : 'Рекламы сейчас нет. Держите одну подсказку просто так.');
+    });
+  }
+  function showHint(d) { if (App.on) { save.hints--; hintsHud(); } hinted = true; const x = X(S[0]) + DV[d][0], y = Y(S[0]) + DV[d][1]; v.hint = { x, y, d }; $('toast').classList.remove('show'); hud(); }
   let tt = 0; function toast(s, stay) { $('toast').textContent = s; $('toast').classList.add('show'); clearTimeout(tt); if (!stay) tt = setTimeout(() => $('toast').classList.remove('show'), 2600); }
 
   /* ---------- окна ---------- */
@@ -154,11 +166,12 @@
     }
     $('dlg-help').showModal();
   }
-  function next() { $('dlg-win').close(); if (n === N) levels(); else open(n + 1); }
+  function next() { $('dlg-win').close(); const go = () => { if (n === N) levels(); else open(n + 1); }; App.between(n, go); }
   function mute(t) { if (t) { save.mute = !save.mute; store(); } $('btn-mute').classList.toggle('muted', save.mute); $('btn-mute').setAttribute('aria-pressed', save.mute); }
   function rotate() { if (save.view !== '3d') return; yaw = (yaw + 1) % 4; turns++; views['3d'].setYaw(turns); }
 
   const on = (i, f) => $(i).addEventListener('click', f);
+  on('btn-ad', buyHints); on('btn-noad', () => $('dlg-ad').close());
   on('btn-play', () => { wake(); start(); }); on('btn-play-levels', () => { wake(); start(); levels(); }); on('btn-levels', levels); on('btn-help', help); on('btn-undo', undo); on('btn-restart', restart); on('btn-hint', hint); on('btn-view', () => setView(save.view === '3d' ? '2d' : '3d')); on('btn-rot', rotate); on('btn-mute', () => mute(true)); on('btn-next', next); on('btn-again', () => { $('dlg-win').close(); open(n); });
   $('dlg-win').addEventListener('cancel', e => { e.preventDefault(); $('dlg-win').close(); open(n); });
   $('worlds').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { $('dlg-levels').close(); open(+b.dataset.n); } });
@@ -185,7 +198,14 @@
     view.draw(v, dt); requestAnimationFrame(frame);
   }
   mute(false); { const h = save.hinted; open(save.last, save.path); hinted = h; hud(); } setView(save.view);
-  if (Object.keys(save.best).length || path) start();
+  if (Object.keys(save.best).length || path || n > 1) { // возвращаем игрока туда, где он остановился
+    $('btn-play').textContent = 'Продолжить: уровень ' + n;
+    document.querySelector('#intro p').textContent = 'Пройдено комнат: ' + Object.keys(save.best).length + ' из ' + N + '.' + (path ? ' Комната ' + n + ' ждёт в том виде, в каком вы её оставили.' : '');
+  }
+  hintsHud(); $('app-ads').hidden = !App.on; $('more').hidden = App.on;
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  // Кнопка «Назад» на Android: закрывает окно, иначе приложение сворачивается
+  window.onBack = () => { const d = document.querySelector('dialog[open]'); if (!d) return false; if (d.id === 'dlg-win') { d.close(); open(n); } else d.close(); return true; };
   requestAnimationFrame(frame);
   window.__game = { get state() { return { n, path, busy, over, S: Array.from(S) }; }, press, open: k => open(k) }; // для автотеста
 })();
