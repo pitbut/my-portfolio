@@ -67,7 +67,8 @@ h2{font-size:32px;line-height:1.05;font-weight:800}
 .w div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .w button{height:44px;border-radius:9px;background:#fff6ea;color:var(--ink);font-weight:800;padding:0;display:grid;align-content:center;line-height:1.1}
 .w button small{font-size:13px;height:13px;line-height:13px;letter-spacing:-1px;color:#a34700}
-.w button:disabled{background:#fff6ea55;cursor:default}
+.w button:disabled{background:#fff6ea26;color:#fff;cursor:default}
+.w small:empty{display:none}
 .w button.cur{box-shadow:0 0 0 3px var(--ink)}
 @media(max-width:640px){.w{grid-template-columns:minmax(0,1fr)}.w div{grid-template-columns:repeat(5,minmax(0,1fr))}dialog>div{padding:16px}}
 #dlg-help p{margin-bottom:12px;max-width:66ch}

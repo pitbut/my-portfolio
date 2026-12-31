@@ -1,5 +1,5 @@
 /* Генератор уровней: случайная комната улучшается мелкими правками, каждую версию проходит решатель.
-   Запуск: node tools/generate-levels.js  → переписывает levels.js. Необязательно: SEED=5 SECONDS=40 */
+   Запуск: node tools/generate-levels.js  → переписывает levels.js. Необязательно: SEED=5 SECONDS=40 ONLY=99,100 OUT=/путь/файл.js */
 'use strict';
 const E = require('../engine.js'), fs = require('fs'), path = require('path'), os = require('os');
 const { Worker, isMainThread, parentPort } = require('worker_threads');
@@ -8,7 +8,7 @@ const W = [ // длина решения первого и последнего 
   { a: 5, b: 34, sp: '' }, { a: 8, b: 42, sp: '~' }, { a: 9, b: 48, sp: 'f' }, { a: 9, b: 52, sp: 'O' },
   { a: 9, b: 54, sp: '^>v<' }, { a: 10, b: 60, sp: 'pg' }, { a: 12, b: 66, sp: 'rb' }, { a: 9, b: 64, sp: 't' },
   { a: 10, b: 66, sp: 'cs' }, { a: 36, b: 100, sp: '*' }];
-const MIX = ['~f', '~O', '^>v<pg', 'pgt', 'rb~', 'fOc', 'tst', 'rbpg', '~fpg', '~ft^>v<Oc'];
+const MIX = ['~f', '~O', '^>v<pg', 'pgt', 'rb~', 'fOc', 'tst', 'rbpg', '~fpg', '~Opgt'];
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function make(n, seed) {
@@ -17,7 +17,7 @@ function make(n, seed) {
   const target = Math.round(w.a + (w.b - w.a) * Math.pow(f, 1.15));
   const sp = w.sp === '*' ? MIX[i] : w.sp, has = c => sp.includes(c);
   const goalsN = target < 14 ? 1 : target < 34 ? 2 : target < 70 ? 2 + ri(2) : 3;
-  const cap = target < 30 ? 30000 : target < 60 ? 90000 : 160000;
+  const cap = target < 30 ? 30000 : target < 60 ? 90000 : n < 100 ? 160000 : 300000;
   const deco = [...new Set(sp)].filter(c => !'rbpgt'.includes(c));
 
   function fresh() {
@@ -106,8 +106,8 @@ function make(n, seed) {
 
 if (isMainThread) {
   const only = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : Array.from({ length: 100 }, (_, i) => i + 1);
-  const file = path.join(__dirname, '../levels.js');
-  const old = process.env.ONLY ? require(file) : [];
+  const out = path.join(__dirname, '../levels.js'), file = process.env.OUT || out;
+  const old = process.env.ONLY ? require(out) : [];
   const todo = only.slice().sort((a, b) => b - a), res = old.slice(); let left = todo.length;
   const save = () => fs.writeFileSync(file, '/* 100 уровней, созданы tools/generate-levels.js; sol — кратчайшее решение */\nvar LEVELS = [\n' + res.map(l => JSON.stringify(l)).join(',\n') + '\n];\nif (typeof module !== \'undefined\') module.exports = LEVELS;\n');
   for (let c = 0; c < os.cpus().length; c++) {

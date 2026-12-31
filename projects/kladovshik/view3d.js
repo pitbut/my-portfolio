@@ -5,8 +5,8 @@
     const T = THREE, R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 200);
-    scene.add(new T.HemisphereLight('#ffffff', '#c9a58c', 1.7));
-    const sun = new T.DirectionalLight('#fff3dc', 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03;
+    scene.add(new T.HemisphereLight('#ffffff', '#c9a58c', 1.35));
+    const sun = new T.DirectionalLight('#fff3dc', 2.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03;
     const sc = sun.shadow.camera; sc.left = sc.bottom = -9; sc.right = sc.top = 9; sc.far = 40; scene.add(sun, sun.target);
     let room = null, dyn = null, W = 1, H = 1, yaw = 0, L = null;
     const mats = {}, M = (c, o) => mats[c + JSON.stringify(o || 0)] || (mats[c + JSON.stringify(o || 0)] = new T.MeshStandardMaterial({ color: c, roughness: .75, ...(o || {}) }));
