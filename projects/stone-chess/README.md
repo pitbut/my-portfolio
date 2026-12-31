@@ -34,6 +34,6 @@ node test/figs.mjs out.png "a=rus&side=0&hi=1&z=3.4&x=-1.75"                    
 ## Выпуск в RuStore
 1. Ключ подписи: `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), в git не попадает.
 2. `./gradlew assembleRelease`, для обновлений увеличивайте `APP_VERSION_CODE` в `gradle.properties`.
-3. Политика: `privacy.html`, её нужно опубликовать по постоянному адресу.
+3. Тексты, иконка, обложка и скриншоты: `store/`, порядок публикации: `store/RUSTORE_PUBLISH.md`. Скриншоты снимает `node test/store.mjs`.
 
 Лицензии: three.js (MIT), шрифт Forum (OFL), тело человека MakeHuman (CC0), голова коня, голова льва и булава Poly Haven (CC0).

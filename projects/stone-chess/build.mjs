@@ -1,7 +1,7 @@
 // Сборка: движок в воркере встраивается строкой, всё вместе — один app.js
 import { build } from 'esbuild'; import { readFileSync, writeFileSync } from 'node:fs';
 const f = n => readFileSync(`node_modules/@fontsource/forum/files/forum-${n}-400-normal.woff2`).toString('base64');
-writeFileSync('index.html', readFileSync('index.src.html', 'utf8').replace('@CYR@', f('cyrillic')).replace('@LAT@', f('latin')));
+writeFileSync('index.html', readFileSync('index.src.html', 'utf8').replace('@CYR@', f('cyrillic')).replace('@LAT@', f('latin')).replace('@PRIVACY@', () => readFileSync('privacy.html', 'utf8').match(/<body>([\s\S]*)<\/body>/)[1].trim().replace(/(<\/?)h2>/g, '$1h3>').replace(/(<\/?)h1>/g, '$1h2>')));
 const o = { bundle: true, minify: true, target: 'es2020', write: false, legalComments: 'none' };
 const w = await build({ ...o, entryPoints: ['src/worker.js'] });
 const entry = process.argv[2] || 'src/main.js', out = process.argv[3] || 'app.js';

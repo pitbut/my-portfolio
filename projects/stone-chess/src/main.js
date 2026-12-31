@@ -52,7 +52,7 @@ async function exec(m) {
   if (v) {
     taken[me].push(v.type); const rev = prev === v; lastCap = f; f.icon.visible = v.icon.visible = false;
     if (cfg.battles === 'off') { const d = at(cs).sub(f.g.position).setY(0).normalize(); await dir.face(f, at(cs), .15); if (dead()) return; await dir.slide(f, at(cs).addScaledVector(d, -.5), .25, 'in', f.type === 'N' ? .8 : 0); if (dead()) return; fx.shatter(v, d, 1); await dir.slide(f, at(to), .2); if (dead()) return; await dir.turn(f, dir.home(f), .2); }
-    else { dueling = true; $('skip').hidden = false; document.body.classList.add('duel'); dir.rate = cfg.battles === 'short' ? 1.9 : 1; title(`${who(f)} против: ${who(v)}`, 'names'); await dir.duel(f, v, { revenge: rev, short: cfg.battles === 'short' }); if (dead()) return; dueling = false; dir.skipping = false; dir.rate = 1; $('skip').hidden = true; document.body.classList.remove('duel'); if (cs !== to) await dir.walk(f, at(to)); }
+    else { dueling = true; $('skip').hidden = false; document.body.classList.add('duel'); dir.rate = cfg.battles === 'short' ? 1.9 : 1; title(`${who(f)} — ${who(v)}`, 'names'); await dir.duel(f, v, { revenge: rev, short: cfg.battles === 'short' }); if (dead()) return; dueling = false; dir.skipping = false; dir.rate = 1; $('skip').hidden = true; document.body.classList.remove('duel'); if (cs !== to) await dir.walk(f, at(to)); }
     if (dead()) return; dir.figs = dir.figs.filter(x => x !== v); v.icon.material.dispose(); v.dispose();
   } else { lastCap = null; if (mFlag(m) === 2) { const [a, z] = to > mFrom(m) ? [to + 1, to - 1] : [to - 2, to + 1], r = map.get(a); map.delete(a); map.set(z, r); await Promise.all([dir.move(f, at(to)), dir.wait(.35).then(() => dir.slide(r, at(z), .8, 'io', f.army === 'rus' ? 0 : 0))]); } else await dir.move(f, at(to)); }
   if (dead()) return;
@@ -95,7 +95,7 @@ function showcase() { clearFigs(); for (const side of [0, 1]) HEROES.forEach(([t
 function toMenu() { abort(); playing = false; over = null; select(-1); pos = new Position(); my = 0; showcase(); marks(); view(); const nw = innerWidth < innerHeight; Object.assign(stage.o, nw ? { ph: .16, r: 8.5 / stage.fit, y: .86, lift: .28, th: 0 } : { r: 6.4, x: 1.5, y: .6, ph: .2 }); panel('menu'); menu(); }
 
 // ---------- Интерфейс ----------
-const panels = ['menu', 'end', 'promo', 'opts']; let shown = null;
+const panels = ['menu', 'end', 'promo', 'opts', 'priv']; let shown = null;
 function panel(p) { shown = p; for (const x of panels) $(x).hidden = x !== p; $('hud').hidden = !playing; document.body.classList.remove('duel'); native?.banner?.(p === 'menu'); }
 function hud() {
   const val = { P: 1, N: 3, B: 3, R: 5, Q: 9 }, ord = 'QRBNP', d = [0, 1].map(s => taken[s].reduce((a, t) => a + val[t], 0)), b = cfg.mode === 'duo' && cfg.turn ? pos.t : my;
@@ -111,7 +111,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; unlock();
   if (b.dataset.k) { const k = b.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : k === 'level' || k === 'color' ? +v : v; cfg[k] = v; save(); play('select'); if (shown === 'menu') { menu(); if (k === 'me' || k === 'foe') { showcase(); play('thud'); fx.dust(new V3(k === 'me' ? -1.2 : 1.2, .1, 0), 14, 1.6); } } else opts(); if (k === 'sound') setSound(v); if (k === 'icons') showIcons(); if (k === 'turn' && playing) view(); return; }
   if (b.dataset.p) return promoPick?.(+b.dataset.p);
-  ({ go: () => start(), cont: () => start(saved), again: () => { native?.pause?.(); start(); }, home: () => { native?.pause?.(); toMenu(); }, bMenu: () => toMenu(), bUndo: undo, uEnd: undo, bView: () => { top = !top; b.setAttribute('aria-pressed', top); view(); showIcons(); }, bOpts: () => { opts(); panel(shown === 'opts' ? null : 'opts'); }, oOpen: () => { opts(); panel('opts'); }, oClose: () => panel(playing ? (over ? 'end' : null) : 'menu'), skip: () => { dir.skipping = true; } })[b.id]?.();
+  ({ go: () => start(), cont: () => start(saved), again: () => { native?.pause?.(); start(); }, home: () => { native?.pause?.(); toMenu(); }, bMenu: () => toMenu(), bUndo: undo, uEnd: undo, bView: () => { top = !top; b.setAttribute('aria-pressed', top); view(); showIcons(); }, bOpts: () => { opts(); panel(shown === 'opts' ? null : 'opts'); }, oOpen: () => { opts(); panel('opts'); }, oPriv: () => { panel('priv'); $('priv').scrollTop = 0; }, pClose: () => { opts(); panel('opts'); }, oClose: () => panel(playing ? (over ? 'end' : null) : 'menu'), skip: () => { dir.skipping = true; } })[b.id]?.();
 });
 let promoPick = null;
 async function choose(list) {
@@ -142,7 +142,7 @@ const up = e => { if (pt.delete(e.pointerId) && drag <= 9 && e.type === 'pointer
 cv.addEventListener('wheel', e => { e.preventDefault(); stage.o.r = Math.min(17, Math.max(5, stage.o.r * (1 + e.deltaY * .001))); }, { passive: false });
 addEventListener('resize', () => stage.resize()); document.addEventListener('visibilitychange', () => { hush(document.hidden); last = performance.now(); });
 // Кнопка «Назад» в Android: true — обработано игрой
-window.onBack = () => { if (dueling) dir.skipping = true; else if (shown === 'opts') $('oClose').click(); else if (shown === 'promo') { epoch++; promoPick?.(0); panel(null); busy = false; select(-1); } else if (playing) toMenu(); else return false; return true; };
+window.onBack = () => { if (dueling) dir.skipping = true; else if (shown === 'priv') $('pClose').click(); else if (shown === 'opts') $('oClose').click(); else if (shown === 'promo') { epoch++; promoPick?.(0); panel(null); busy = false; select(-1); } else if (playing) toMenu(); else return false; return true; };
 window.onPauseGame = h => hush(h);
 
 // ---------- Цикл ----------

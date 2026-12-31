@@ -127,7 +127,7 @@ export class Director {
     await Promise.all(moved.map(([f, p]) => this.slide(f, p, .3)));
   }
   camera(c, dir, a, v) {
-    const asp = this.st.cam.aspect, narrow = asp < .8, off = narrow ? .62 : .25, tan = Math.tan(this.st.cam.fov * PI / 360), H = Math.max(a.height, v.height), r = Math.max((H * .5 + .75) / tan, (GAP(a, v) * .5 * Math.cos(off) + .72) / (tan * asp)); let best;
+    const asp = this.st.cam.aspect, narrow = asp < .8, off = narrow ? .62 : .25, tan = Math.tan(this.st.cam.fov * PI / 360), H = Math.max(a.height, v.height), r = Math.max((H * .5 + .75) / tan, (GAP(a, v) * .5 * Math.cos(off) + (narrow ? .6 + 1.1 * Math.max(LONG[a.kind], LONG[v.kind]) : .72)) / (tan * asp)); let best;
     for (const s of [-1, 1]) for (const q of [off, -off]) { const d = dir.clone().applyAxisAngle(Y, s * (PI / 2 + q)), pos = c.clone().addScaledVector(d, r * .9).setY(r * .25 + .45), hid = []; for (const f of this.figs) { if (f === a || f === v || !f.g.visible) continue; const w = f.g.position.clone().sub(c).setY(0), t = w.dot(d); if (t > .1 && w.addScaledVector(d, -t).length() < .45 + t * .28) hid.push(f); } const sc = hid.length + (Math.max(Math.abs(pos.x), Math.abs(pos.z)) > 8.4 ? 4 : 0) + (q < 0 ? .3 : 0); if (!best || sc < best.sc) best = { sc, pos, hid }; }
     this.st.cinema(best.pos, c.clone().setY(H * .5), 3.4); if (this.st.cinematic !== false) for (const f of best.hid) f.mesh.visible = false; return best.hid;
   }
